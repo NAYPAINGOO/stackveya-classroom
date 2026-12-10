@@ -8,7 +8,7 @@ type LessonContent = { sections?: string[]; example?: string; exercise?: string 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<Search> }) {
   const { supabase } = await requireAdmin();
   const params = await searchParams;
-  const [{ data: stats }, { data: modules, error }, { data: lessons }, { data: quizzes }, { data: questions }, { data: templates }, { data: audits }, { data: videoReports }] = await Promise.all([
+  const [{ data: stats }, { data: modules, error }, { data: lessons }, { data: quizzes }, { data: questions }, { data: templates }, { data: videoReports }, { data: audits }] = await Promise.all([
     supabase.rpc("admin_statistics"),
     supabase.from("learning_modules").select("id,title,slug,description,position,is_published").order("position"),
     supabase.from("lessons").select("id,module_id,slug,title,summary,content,position,is_published").order("position"),
