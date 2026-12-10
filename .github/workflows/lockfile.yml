@@ -1,0 +1,25 @@
+name: Generate lockfile
+# Run manually (Actions → Generate lockfile → Run workflow). Resolves dependencies from the public npm
+# registry, proves `npm ci` reproduces them, and uploads package-lock.json as an artifact to download and commit.
+on: workflow_dispatch
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node -v && npm -v
+      - run: npm install --no-audit --no-fund
+      - name: Verify a clean npm ci reproduces the same tree without changing the lockfile
+        run: |
+          cp package-lock.json /tmp/lock.json
+          rm -rf node_modules
+          npm ci
+          cmp package-lock.json /tmp/lock.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-lock
+          path: package-lock.json

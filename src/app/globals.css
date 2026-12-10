@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+/*
+ * StackVeya design system — NOVA EDU reference palette.
+ * Source of truth: docs/STYLE_GUIDE.md (copied from StackVeya_Color_Palette_NOVA_EDU.md).
+ */
+:root {
+  color-scheme: light;
+  --color-background: #F6EEE8;
+  --color-surface: #FEFCFB;
+  --color-heading: #213147;
+  --color-text-strong: #151E2C;
+  --color-text-muted: #6C6A67;
+
+  --color-primary: #995C48; /* was #AE6F58: white text was 4.03:1 (WCAG AA needs 4.5:1) */
+  --color-primary-hover: #874F3D;
+  --color-secondary: #828A82;
+  --color-secondary-soft: #9DA79C;
+
+  --color-accent-peach: #E4B4A1;
+  --color-accent-peach-soft: #E3AB98;
+  --color-border: #E4DCD4;
+  --color-section-soft: #F3EDE7;
+  --color-dark-panel: #213147;
+
+  --color-white: #FFFFFF;
+}
+
+/*
+ * Tailwind theme. Named brand colours are available as utilities
+ * (bg-cream, text-navy, bg-terracotta, border-sand …).
+ * The default indigo / slate / teal / amber scales are remapped to the
+ * StackVeya palette so that every existing workspace screen inherits
+ * the new identity without a blue-purple or green leftover.
+ */
+@theme {
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-cream: #F6EEE8;
+  --color-surface: #FEFCFB;
+  --color-navy: #213147;
+  --color-ink: #151E2C;
+  --color-muted: #6C6A67;
+  --color-terracotta: #AE6F58;
+  --color-terracotta-dark: #995C48;
+  --color-sage: #828A82;
+  --color-sage-soft: #9DA79C;
+  --color-peach: #E4B4A1;
+  --color-peach-soft: #E3AB98;
+  --color-sand: #E4DCD4;
+  --color-pale: #F3EDE7;
+
+  /* indigo → terracotta (primary actions, links, active states) */
+  --color-indigo-50: #FBF4F0;
+  --color-indigo-100: #F5E5DC;
+  --color-indigo-200: #EBCBBC;
+  --color-indigo-300: #DDAA95;
+  --color-indigo-400: #C98B74;
+  --color-indigo-500: #B87963;
+  --color-indigo-600: #AE6F58;
+  --color-indigo-700: #995C48;
+  --color-indigo-800: #7E4B3B;
+  --color-indigo-900: #633B2F;
+  --color-indigo-950: #3F251D;
+
+  /* slate → warm neutrals ending in deep navy / dark ink */
+  --color-slate-50: #FAF6F2;
+  --color-slate-100: #F3EDE7;
+  --color-slate-200: #E4DCD4;
+  --color-slate-300: #D3C8BE;
+  --color-slate-400: #A39C95;
+  --color-slate-500: #6C6A67;
+  --color-slate-600: #5A5855;
+  --color-slate-700: #3A4150;
+  --color-slate-800: #2A3446;
+  --color-slate-900: #213147;
+  --color-slate-950: #151E2C;
+
+  /* teal → sage (supporting accents) */
+  --color-teal-50: #F1F3F0;
+  --color-teal-100: #E2E7E1;
+  --color-teal-200: #C9D1C8;
+  --color-teal-300: #AEB8AD;
+  --color-teal-400: #9DA79C;
+  --color-teal-500: #828A82;
+  --color-teal-600: #6C746C;
+  --color-teal-700: #575E57;
+  --color-teal-800: #434943;
+  --color-teal-900: #2F342F;
+
+  /* amber → dusty peach (warm highlights) */
+  --color-amber-50: #FCF3EE;
+  --color-amber-100: #F8E4DA;
+  --color-amber-200: #F0CDBD;
+  --color-amber-300: #E4B4A1;
+  --color-amber-400: #E3AB98;
+  --color-amber-500: #D08F78;
+  --color-amber-600: #B5735C;
+  --color-amber-700: #8F5A47;
+  --color-amber-800: #6E4537;
+  --color-amber-900: #4F3128;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text-strong);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #213147; outline-offset: 3px; border-radius: 6px; }
+iframe:focus { outline: 3px solid #213147; outline-offset: 3px; } /* Chromium does not apply :focus-visible to focused iframes */
+h1, h2, h3, h4 { color: var(--color-heading); }
+
+/* ---------- Shared form + button primitives (used by existing workspace screens) ---------- */
+.input-field { border: 1px solid var(--color-border); border-radius: .8rem; background: #fff; color: var(--color-text-strong); padding: .8rem 1rem; outline-offset: 2px; }
+.input-field:focus { border-color: var(--color-primary); outline: 2px solid #F5E5DC; }
+.primary-btn, .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .8rem 1.4rem; font-weight: 700; font-size: .95rem; color: #fff; background: var(--color-primary); cursor: pointer; text-decoration: none; transition: background .2s, transform .2s; border: 0; }
+.primary-btn:hover, .btn-primary:hover { background: var(--color-primary-hover); }
+.primary-btn:disabled, .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+.btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .8rem 1.4rem; font-weight: 700; font-size: .95rem; color: #fff; background: #6C746C; text-decoration: none; transition: background .2s; border: 0; cursor: pointer; }
+.btn-secondary:hover { background: #575E57; }
+.btn-tertiary { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .8rem 1.4rem; font-weight: 700; font-size: .95rem; color: var(--color-heading); background: transparent; border: 1px solid var(--color-border); text-decoration: none; transition: background .2s, border-color .2s; cursor: pointer; }
+.btn-tertiary:hover { background: var(--color-surface); border-color: #D3C8BE; }
+
+.sv-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 1.5rem; box-shadow: 0 1px 2px rgba(33, 49, 71, .04), 0 12px 30px -18px rgba(33, 49, 71, .18); }
+.sv-card-hover { transition: transform .25s ease, box-shadow .25s ease; }
+.sv-card-hover:hover { transform: translateY(-4px); box-shadow: 0 1px 2px rgba(33, 49, 71, .05), 0 22px 40px -22px rgba(33, 49, 71, .28); }
+.sv-eyebrow { display: inline-flex; align-items: center; gap: .5rem; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--color-primary-hover); }
+.sv-badge { display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .9rem; border-radius: 999px; background: var(--color-surface); border: 1px solid var(--color-border); font-size: .8rem; font-weight: 600; color: var(--color-heading); }
+.sv-container { width: 100%; max-width: 1240px; margin: 0 auto; padding-left: 1.25rem; padding-right: 1.25rem; }
+@media (min-width: 640px) { .sv-container { padding-left: 2rem; padding-right: 2rem; } }
+.sv-prose p { margin-top: .9rem; line-height: 1.8; color: #4A4E57; }
+
+/* Decorative shapes (peach + sage), used sparingly */
+.sv-blob-peach { position: absolute; border-radius: 999px; background: var(--color-accent-peach); opacity: .55; filter: blur(0); pointer-events: none; }
+.sv-blob-sage { position: absolute; border-radius: 999px; background: var(--color-secondary-soft); opacity: .35; pointer-events: none; }
+
+/* Code editor mock used in the hero composition */
+.sv-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.75; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .sv-card-hover:hover { transform: none; }
+}

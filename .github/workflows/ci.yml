@@ -1,0 +1,94 @@
+name: CI
+on: [push, pull_request]
+
+# Reproducible installs only: `npm ci` fails if package-lock.json is missing or out of date.
+# Generate the lockfile once with the "Generate lockfile" workflow (or `npm install` locally) and commit it.
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: npm ci must not modify the lockfile
+        run: git diff --exit-code package-lock.json
+      - run: npm run check:release -- --source-only
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run videos:list
+      - run: npm run build
+      - run: npm run check:bundle
+
+  database-policies:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: bash scripts/test-db-policies.sh
+
+  e2e:
+    # Production build in Chromium, Firefox and WebKit. Classroom specs run only when the
+    # E2E_* secrets of a DISPOSABLE Supabase project are configured (otherwise reported as skipped).
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.E2E_SUPABASE_PUBLISHABLE_KEY }}
+      E2E_LECTURER_EMAIL: ${{ secrets.E2E_LECTURER_EMAIL }}
+      E2E_LECTURER_PASSWORD: ${{ secrets.E2E_LECTURER_PASSWORD }}
+      E2E_LECTURER2_EMAIL: ${{ secrets.E2E_LECTURER2_EMAIL }}
+      E2E_LECTURER2_PASSWORD: ${{ secrets.E2E_LECTURER2_PASSWORD }}
+      E2E_STUDENT_EMAIL: ${{ secrets.E2E_STUDENT_EMAIL }}
+      E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+      E2E_STUDENT2_EMAIL: ${{ secrets.E2E_STUDENT2_EMAIL }}
+      E2E_STUDENT2_PASSWORD: ${{ secrets.E2E_STUDENT2_PASSWORD }}
+      E2E_FIGMA_URL: ${{ secrets.E2E_FIGMA_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run build
+      - run: npm run test:e2e:release
+        env:
+          E2E_LIVE_PROVIDERS: "1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+
+  videos:
+    # Live YouTube oEmbed check of every lesson candidate. Informational: YouTube availability changes over time.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/verify-videos.mjs --report video-report.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video-verification-report
+          path: video-report.md
